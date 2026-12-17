@@ -1,0 +1,8 @@
+name = "52-tech-solutions-worker"
+main = "cloudflare-worker/worker.ts"
+compatibility_date = "2026-12-01"
+
+[vars]
+RTDB_URL = "https://techsolutions-7a01b-default-rtdb.firebaseio.com"
+CONTACT_NOTIFICATION_EMAIL = "techdev52studio@gmail.com"
+# Set SITE_URL, FIREBASE_DATABASE_AUTH_TOKEN, and RESEND_API_KEY via `wrangler secret put` or Cloudflare dashboard.

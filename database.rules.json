@@ -1,0 +1,39 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "public": {
+      ".read": true,
+      ".write": "auth != null && auth.uid === '54QD47BayGVHyYf9Y2W5SMyJPeD3'",
+      "legalDocuments": {
+        "$docId": {
+          ".validate": "newData.hasChildren(['id', 'title', 'category', 'language', 'pdfUrl', 'published']) && newData.child('pdfUrl').isString() && newData.child('pdfUrl').val().beginsWith('https://') && newData.child('published').isBoolean()"
+        }
+      },
+      "services": {
+        "$svcId": {
+          ".validate": "newData.hasChildren(['id', 'slug', 'title', 'published']) && newData.child('published').isBoolean()"
+        }
+      },
+      "projects": {
+        "$projId": {
+          ".validate": "newData.hasChildren(['id', 'slug', 'title', 'published']) && newData.child('published').isBoolean()"
+        }
+      },
+      "blog": {
+        "$postId": {
+          ".validate": "newData.hasChildren(['id', 'slug', 'title', 'published']) && newData.child('published').isBoolean()"
+        }
+      }
+    },
+    "private": {
+      ".read": "auth != null && auth.uid === '54QD47BayGVHyYf9Y2W5SMyJPeD3'",
+      ".write": "auth != null && auth.uid === '54QD47BayGVHyYf9Y2W5SMyJPeD3'",
+      "enquiries": {
+        "$enquiryId": {
+          ".validate": "newData.hasChildren(['service', 'name', 'email', 'description', 'createdAt']) && newData.child('email').isString() && newData.child('name').isString()"
+        }
+      }
+    }
+  }
+}

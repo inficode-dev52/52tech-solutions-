@@ -1,0 +1,6 @@
+{
+  "name": "52 Tech Solutions",
+  "description": "52 Tech Solutions — Engineering Tomorrow. Custom software development, web engineering, Android apps, AI & automation, cloud solutions, and billing & inventory software.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
