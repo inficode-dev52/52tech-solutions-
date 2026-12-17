@@ -8,7 +8,7 @@ import { SEED_PUBLIC_DATA } from './src/data/seedData';
 
 dotenv.config();
 
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
 const RTDB_URL = 'https://techsolutions-7a01b-default-rtdb.firebaseio.com';
 
 // Sliding-window rate limiter for /api/contact (in-memory, zero external DB required)
@@ -115,15 +115,14 @@ async function startServer() {
       'Content-Security-Policy',
       [
         "default-src 'self'",
-        "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*.firebaseio.com",
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
         "font-src 'self' https://fonts.gstatic.com data:",
         "img-src 'self' https: data: blob:",
-        "connect-src 'self' https://techsolutions-7a01b-default-rtdb.firebaseio.com https://*.firebaseio.com wss://*.firebaseio.com",
+        "connect-src 'self' https://techsolutions-7a01b-default-rtdb.firebaseio.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebasedatabase.app",
         "frame-src 'self' https:",
         "object-src 'none'",
         "base-uri 'self'",
-        "frame-ancestors 'self'",
       ].join('; ')
     );
     const proto = req.get('x-forwarded-proto') || req.protocol;

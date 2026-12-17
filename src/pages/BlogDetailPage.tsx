@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Check, Copy, Share2 } from 'lucide-react';
 import { Breadcrumbs } from '../components/Breadcrumbs';
+import { Reveal } from '../components/MotionPrimitives';
 import { SafeImage } from '../components/SafeImage';
 import { SeoHead } from '../components/SeoHead';
 import { useSiteData } from '../context/SiteDataContext';
@@ -72,9 +73,9 @@ export function BlogDetailPage() {
       />
 
       {/* Reading progress indicator */}
-      <div className="sticky top-16 z-30 mb-8 bg-[#06080D]/90 py-2 backdrop-blur border-b border-slate-800/70 flex items-center justify-between text-xs text-slate-400">
+      <div className="sticky top-16 z-30 mb-8 bg-canvas/95 py-2 backdrop-blur border-b border-slate-200 flex items-center justify-between text-xs text-zinc-500">
         <span className="truncate pr-4">{article.title}</span>
-        <span className="font-mono shrink-0">{readProgress}% read</span>
+        <span className="font-mono shrink-0 text-brand">{readProgress}% read</span>
       </div>
 
       <Breadcrumbs
@@ -84,8 +85,8 @@ export function BlogDetailPage() {
         ]}
       />
 
-      <header className="space-y-5">
-        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+      <header className="space-y-5 animate-title-reveal">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500">
           <span>{article.category}</span>
           <span aria-hidden="true">·</span>
           <time dateTime={article.publishedAt} className="font-mono">{article.publishedAt}</time>
@@ -93,83 +94,88 @@ export function BlogDetailPage() {
           <span>{article.readTimeMinutes} min read</span>
         </div>
 
-        <h1 className="font-display text-3xl font-bold tracking-tight text-[#F4F6FA] sm:text-5xl">
+        <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-5xl">
           {article.title}
         </h1>
 
-        <p className="text-lg leading-relaxed text-slate-300">{article.excerpt}</p>
+        <p className="text-lg leading-relaxed text-zinc-600">{article.excerpt}</p>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 border-y border-slate-800/80 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-y border-slate-200 py-4">
           <div className="text-xs">
-            <div className="font-semibold text-[#F4F6FA]">{article.authorName}</div>
-            <div className="text-slate-400">{article.authorRole}</div>
+            <div className="font-semibold text-ink">{article.authorName}</div>
+            <div className="text-zinc-500">{article.authorRole}</div>
           </div>
 
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={copyShareUrl}
-              className="inline-flex min-h-[38px] items-center gap-2 rounded-lg border border-slate-800 bg-[#0D111A] px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-slate-600"
+              className="btn-premium inline-flex min-h-[38px] items-center gap-2 rounded-lg border border-slate-300 bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:border-slate-400"
             >
-              {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+              {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
               <span>{copied ? 'Link Copied' : 'Copy Link'}</span>
             </button>
             <a
               href={`https://wa.me/?text=${encodeURIComponent(article.title)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[38px] items-center gap-2 rounded-lg border border-slate-800 bg-[#0D111A] px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-slate-600"
+              className="btn-premium inline-flex min-h-[38px] items-center gap-2 rounded-lg border border-slate-300 bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:border-slate-400"
             >
-              <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <Share2 className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
               <span>Share</span>
             </a>
           </div>
         </div>
       </header>
 
-      <div className="mt-8 overflow-hidden rounded-xl border border-slate-800">
+      <Reveal variant="mask" delayMs={60} className="mt-8 overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
         <SafeImage
           src={article.featuredImageUrl}
           alt={article.title}
           aspectClass="aspect-[16/9]"
           loading="eager"
         />
-      </div>
+      </Reveal>
 
-      <div id="article-body" className="mt-10 space-y-6 text-base leading-relaxed text-slate-200">
+      <div id="article-body" className="mt-10 space-y-6 text-base leading-relaxed text-zinc-700">
         {article.content.map((para, idx) => (
-          <p key={idx}>{para}</p>
+          <Reveal key={idx} variant="up" delayMs={Math.min(idx * 35, 180)}>
+            <p>{para}</p>
+          </Reveal>
         ))}
       </div>
 
-      <div className="mt-10 border-t border-slate-800/80 pt-6 flex flex-wrap items-center gap-2 text-xs text-slate-400">
+      <div className="mt-10 border-t border-slate-200 pt-6 flex flex-wrap items-center gap-2 text-xs text-zinc-500">
         <span>Topics:</span>
         {article.tags.map((tag, i) => (
           <React.Fragment key={tag}>
             {i > 0 && <span aria-hidden="true">·</span>}
-            <span className="text-slate-300">{tag}</span>
+            <span className="text-ink font-medium">{tag}</span>
           </React.Fragment>
         ))}
       </div>
 
       {related.length > 0 && (
-        <section className="mt-16 border-t border-slate-800/80 pt-12">
-          <h2 className="font-display text-2xl font-semibold text-[#F4F6FA] mb-6">
-            Related Articles
-          </h2>
+        <section className="mt-16 border-t border-slate-200 pt-12">
+          <Reveal variant="left">
+            <h2 className="font-display text-2xl font-semibold text-ink mb-6">
+              Related Articles
+            </h2>
+          </Reveal>
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-            {related.map((item) => (
-              <Link
-                key={item.id}
-                to={`/blog/${item.slug}`}
-                className="card-interactive rounded-xl border border-slate-800 bg-[#0D111A] p-6 space-y-2 hover:border-[#3B82F6]/60"
-              >
-                <div className="text-xs text-slate-400">
-                  {item.category} · {item.publishedAt}
-                </div>
-                <h3 className="font-display text-lg font-semibold text-[#F4F6FA]">{item.title}</h3>
-                <p className="text-xs leading-relaxed text-slate-300">{item.excerpt}</p>
-              </Link>
+            {related.map((item, idx) => (
+              <Reveal key={item.id} variant="scale" delayMs={idx * 65}>
+                <Link
+                  to={`/blog/${item.slug}`}
+                  className="card-interactive block h-full rounded-xl border border-slate-200 bg-surface p-6 space-y-2 hover:bg-canvas hover:border-accent/70"
+                >
+                  <div className="text-xs text-zinc-500">
+                    {item.category} · {item.publishedAt}
+                  </div>
+                  <h3 className="font-display text-lg font-semibold text-ink">{item.title}</h3>
+                  <p className="text-xs leading-relaxed text-zinc-600">{item.excerpt}</p>
+                </Link>
+              </Reveal>
             ))}
           </div>
         </section>

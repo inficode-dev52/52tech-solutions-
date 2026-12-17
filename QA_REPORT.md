@@ -3,10 +3,17 @@
 Only tests actually executed in this environment are marked passed. Pending external/production checks are marked pending.
 
 ## Build & Static Verification
-- [x] TypeScript typecheck (`npm run lint`) — passed with 0 errors
-- [x] Production Vite build + static SEO asset generation (`npm run build`) — passed (`dist/sitemap.xml` with 27 URLs, `dist/robots.txt`)
-- [x] Production `.zip` bundle creation (`npm run build:zip`) — passed (`dist/52-tech-solutions-production.zip`)
-- [x] Dependency vulnerability scan (`bun audit`) — passed (0 vulnerabilities across 373 packages)
+- [x] TypeScript typecheck (`npm run lint` / `tsc --noEmit`) — passed with 0 errors
+- [x] Production Vite build (`npm run build`) — passed (`dist/index.html` and bundles built; dynamic `/sitemap.xml` & `/robots.txt` active via `functions/` and `server.ts` until `SITE_URL` is set)
+- [x] Production `.zip` bundle creation (`npm run build:zip`) — passed (`dist/52-tech-solutions-production.zip`, ~7.5 MB)
+- [x] Verified UI cleanup (`grep` in `src/`) — confirmed zero visible `sitemap.xml` or `robots.txt` links in Footer or navigation components
+
+## Live Server & Endpoint Verification (Port 3000)
+- [x] Public routes (`/`, `/services`, `/projects`, `/blog`, `/legal`, `/contact`) — returned HTTP `200`
+- [x] Crawler endpoints (`/sitemap.xml`, `/robots.txt`) — returned HTTP `200` with valid XML and directives
+- [x] Custom brand assets (`/favicon.svg`, `/apple-touch-icon.svg`, `/logo.svg`, `/og-brand-card.svg`) — returned HTTP `200`
+- [x] Blocked/non-existent endpoints (`/admin`, `/.env`) — returned HTTP `404`
+- [x] Contact enquiry API (`POST /api/contact`) — rejects invalid input (`400`) and accepts valid enquiries (`201`)
 
 ## Architecture & Security Checks
 - [x] Zero `/admin` route in public `src/App.tsx`

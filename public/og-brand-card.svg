@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#FFFFFF"/>
+  <rect x="48" y="48" width="1104" height="534" rx="24" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="2"/>
+  <g transform="translate(110 175)">
+    <rect width="128" height="128" rx="28" fill="#18181B"/>
+    <path d="M26 34H62V46H39V57H54C60.6274 57 66 62.3726 66 69V82C66 88.6274 60.6274 94 54 94H26V82H53V69H26V34Z" fill="#F8FAFC"/>
+    <path d="M72 44C72 38.4772 76.4772 34 82 34H94C99.5228 34 104 38.4772 104 44V55C104 60.16 100.72 64.76 95.84 66.48L83 71V82H104V94H71V63L91 55.8V46H72V44Z" fill="#EA580C"/>
+  </g>
+  <text x="110" y="380" fill="#18181B" font-family="system-ui, -apple-system, sans-serif" font-size="64" font-weight="700" letter-spacing="-0.03em">52 TECH SOLUTIONS</text>
+  <text x="114" y="434" fill="#C2410C" font-family="monospace" font-size="24" font-weight="600" letter-spacing="0.18em">ENGINEERING TOMORROW.</text>
+  <text x="114" y="505" fill="#52525B" font-family="system-ui, -apple-system, sans-serif" font-size="24">Custom Software · Web Platforms · Android Apps · AI &amp; Automation · Cloud · Billing &amp; Inventory</text>
+</svg>

@@ -13,12 +13,12 @@ export function ContactPage() {
 
       <Breadcrumbs items={[{ label: 'Contact' }]} />
 
-      <div className="mb-12 max-w-3xl space-y-3 border-b border-slate-800/80 pb-8">
-        <h1 className="font-display text-4xl font-bold tracking-tight text-[#F4F6FA] sm:text-5xl">
+      <div className="mb-12 max-w-3xl space-y-3 border-b border-slate-200 pb-8">
+        <h1 className="font-display text-4xl font-bold tracking-tight text-ink sm:text-5xl">
           Contact 52 Tech Solutions
         </h1>
-        <p className="text-base leading-relaxed text-slate-300">
-          Share your software scope, timeline, or technical questions. You can submit an encrypted enquiry below or connect directly by email or WhatsApp.
+        <p className="text-base leading-relaxed text-zinc-600">
+          Share your software scope, timeline, or technical questions. You can submit an enquiry below or connect directly by email or WhatsApp.
         </p>
       </div>
 

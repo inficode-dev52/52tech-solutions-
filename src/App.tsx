@@ -3,10 +3,9 @@ import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { SiteDataProvider } from './context/SiteDataContext';
 import { LanguageProvider } from './context/LanguageContext';
 import { CookieConsentProvider } from './context/CookieConsentContext';
-import { Preloader } from './components/Preloader';
 import {
   BackToTopButton,
-  DesktopCursorEffect,
+  CardSpotlight,
   PageTransition,
   ScrollProgressBar,
 } from './components/MotionPrimitives';
@@ -43,10 +42,8 @@ function ScrollToTopOnRoute() {
 }
 
 function PublicRoutes() {
-  const { pathname } = useLocation();
-
   return (
-    <Routes location={pathname} key={pathname}>
+    <Routes>
       <Route path="/" element={<PageTransition variant="fade"><HomePage /></PageTransition>} />
       <Route path="/about" element={<PageTransition variant="slide"><AboutPage /></PageTransition>} />
       <Route path="/services" element={<PageTransition variant="scale"><ServicesPage /></PageTransition>} />
@@ -76,18 +73,17 @@ export default function App() {
         <CookieConsentProvider>
           <BrowserRouter>
             <ScrollToTopOnRoute />
-            <Preloader />
             <ScrollProgressBar />
-            <DesktopCursorEffect />
+            <CardSpotlight />
 
             <a
               href="#main-content"
-              className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-[#2563EB] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white"
+              className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-cta focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white"
             >
               Skip to main content
             </a>
 
-            <div className="flex min-h-screen flex-col bg-[#06080D] text-[#F4F6FA]">
+            <div className="flex min-h-screen flex-col bg-canvas text-ink">
               <Navbar />
               <main id="main-content" className="flex-1">
                 <PublicRoutes />

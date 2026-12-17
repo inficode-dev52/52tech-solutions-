@@ -35,15 +35,14 @@ function withSecurityHeaders(headers: Headers): Headers {
     'Content-Security-Policy',
     [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline'",
+      "script-src 'self' 'unsafe-inline' https://*.firebaseio.com",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com data:",
       "img-src 'self' https: data: blob:",
-      "connect-src 'self' https://techsolutions-7a01b-default-rtdb.firebaseio.com https://*.firebaseio.com wss://*.firebaseio.com",
+      "connect-src 'self' https://techsolutions-7a01b-default-rtdb.firebaseio.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebasedatabase.app",
       "frame-src 'self' https:",
       "object-src 'none'",
       "base-uri 'self'",
-      "frame-ancestors 'self'",
     ].join('; ')
   );
   return headers;
@@ -58,7 +57,8 @@ export default {
       lowerPath.startsWith('/.git') ||
       lowerPath.startsWith('/.env') ||
       lowerPath === '/admin' ||
-      lowerPath.startsWith('/admin/')
+      lowerPath.startsWith('/admin/') ||
+      lowerPath.startsWith('/admin-portal')
     ) {
       return new Response('Not Found', { status: 404 });
     }

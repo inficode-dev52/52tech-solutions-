@@ -8,7 +8,7 @@ export const SEED_PUBLIC_DATA: PublicDatabaseSnapshot = {
     whatsappNumber: '+91 9699166759',
     whatsappUrl: 'https://wa.me/919699166759',
     canonicalDomain: '',
-    defaultOgImage: '/src/assets/images/hero_architecture_studio_1797485514798.jpg',
+    defaultOgImage: '/og-brand-card.svg',
   },
   services: [
     {
@@ -470,11 +470,8 @@ export const SEED_PUBLIC_DATA: PublicDatabaseSnapshot = {
         'Customer credit limit warnings & payment tracking',
       ],
       technologies: ['React', 'TypeScript', 'Node.js', 'Firebase RTDB', 'Tailwind CSS'],
-      imageUrl: '/src/assets/images/project_billing_erp_1797485513501.jpg',
-      screenshots: [
-        '/src/assets/images/project_billing_erp_1797485513501.jpg',
-        '/src/assets/images/service_custom_software_1797485515349.jpg',
-      ],
+      imageUrl: '',
+      screenshots: [],
       year: '2026',
       seoTitle: 'LedgerFlow GST Billing & Inventory Case Study | 52 Tech Solutions',
       seoDescription:
@@ -504,10 +501,8 @@ export const SEED_PUBLIC_DATA: PublicDatabaseSnapshot = {
         'Bluetooth thermal receipt dispatch summary',
       ],
       technologies: ['Kotlin', 'Jetpack Compose', 'Room DB', 'Coroutines', 'Firebase RTDB'],
-      imageUrl: '/src/assets/images/project_android_fintech_1797485517437.jpg',
-      screenshots: [
-        '/src/assets/images/project_android_fintech_1797485517437.jpg',
-      ],
+      imageUrl: '',
+      screenshots: [],
       year: '2026',
       seoTitle: 'FieldPulse Android Order App Architecture | 52 Tech Solutions',
       seoDescription:
@@ -537,10 +532,8 @@ export const SEED_PUBLIC_DATA: PublicDatabaseSnapshot = {
         'Full human approval audit trail before ledger commit',
       ],
       technologies: ['Cloudflare Workers', 'TypeScript', 'Gemini API', 'Firebase RTDB'],
-      imageUrl: '/src/assets/images/service_custom_software_1797485515349.jpg',
-      screenshots: [
-        '/src/assets/images/service_custom_software_1797485515349.jpg',
-      ],
+      imageUrl: '',
+      screenshots: [],
       year: '2026',
       seoTitle: 'RelayOps AI & Automation Pipeline | 52 Tech Solutions',
       seoDescription:
@@ -570,10 +563,8 @@ export const SEED_PUBLIC_DATA: PublicDatabaseSnapshot = {
         'Zero-storage decoupled CMS synchronization',
       ],
       technologies: ['React', 'TypeScript', 'Tailwind CSS', 'Cloudflare Pages', 'Firebase RTDB'],
-      imageUrl: '/src/assets/images/hero_architecture_studio_1797485514798.jpg',
-      screenshots: [
-        '/src/assets/images/hero_architecture_studio_1797485514798.jpg',
-      ],
+      imageUrl: '',
+      screenshots: [],
       year: '2026',
       seoTitle: 'Meridian Industrial Web Platform | 52 Tech Solutions',
       seoDescription:
@@ -597,7 +588,7 @@ export const SEED_PUBLIC_DATA: PublicDatabaseSnapshot = {
         'From an engineering standpoint, separating transactional writes from cached summary balances eliminates silent drift. If a reconciliation check is ever needed, the exact stock count at any historical date can be reconstructed deterministically from the ledger.',
         'Combined with keyboard-first counter shortcuts and strict CGST/SGST/IGST state-code validation, businesses get counter speed without sacrificing auditability.',
       ],
-      featuredImageUrl: '/src/assets/images/project_billing_erp_1797485513501.jpg',
+      featuredImageUrl: '',
       authorName: '52 Tech Engineering Desk',
       authorRole: 'Systems Architecture',
       publishedAt: '2026-11-18',
@@ -622,7 +613,7 @@ export const SEED_PUBLIC_DATA: PublicDatabaseSnapshot = {
         'In the database rules, public visitors receive read-only access exclusively to published nodes under public/, while private enquiries and administrative logs live under private/ with write restrictions and verified UID authorization.',
         'The result is a faster public experience for visitors and a cleaner, auditable security boundary for site owners.',
       ],
-      featuredImageUrl: '/src/assets/images/service_custom_software_1797485515349.jpg',
+      featuredImageUrl: '',
       authorName: '52 Tech Security Team',
       authorRole: 'Cloud & Edge Infrastructure',
       publishedAt: '2026-11-26',
@@ -646,7 +637,7 @@ export const SEED_PUBLIC_DATA: PublicDatabaseSnapshot = {
         'Every web platform we deliver enforces four technical baselines: dynamic sitemap.xml generation reflecting only published indexable URLs, strict robots.txt directives, per-route unique titles and meta descriptions, and accurate Schema.org JSON-LD blocks (Organization, Service, Article, and BreadcrumbList).',
         'Equally important is motion discipline. Animating geometry properties like width, height, or top triggers browser layout recalculations that degrade Interaction to Next Paint (INP) and Cumulative Layout Shift (CLS). By restricting animations strictly to GPU-composited transform and opacity properties, pages stay cinematic without penalizing Core Web Vitals.',
       ],
-      featuredImageUrl: '/src/assets/images/hero_architecture_studio_1797485514798.jpg',
+      featuredImageUrl: '',
       authorName: '52 Tech Web Team',
       authorRole: 'Frontend & SEO Engineering',
       publishedAt: '2026-12-04',
@@ -711,44 +702,8 @@ export const SEED_PUBLIC_DATA: PublicDatabaseSnapshot = {
       durationNote: 'Launch',
     },
   ],
-  testimonials: [
-    {
-      id: 'test-1',
-      published: true,
-      order: 1,
-      authorName: 'Rohan Deshmukh',
-      role: 'Operations Lead',
-      organization: 'Regional Distribution Partner',
-      projectContext: 'Billing & Inventory Software',
-      quote:
-        'Moving from scattered Excel sheets to a keyboard-fast billing and godown ledger eliminated our end-of-day stock guesswork and cut invoice preparation time in half.',
-      verifiedType: 'Client Engagement',
-    },
-    {
-      id: 'test-2',
-      published: true,
-      order: 2,
-      authorName: 'Sneha Kulkarni',
-      role: 'Director',
-      organization: 'B2B Industrial Supplier',
-      projectContext: 'Website & SEO Platform',
-      quote:
-        '52 Tech Solutions delivered a fast, structured website with clean Marathi and English support and an independent admin setup we can update safely without touching code.',
-      verifiedType: 'Client Engagement',
-    },
-    {
-      id: 'test-3',
-      published: true,
-      order: 3,
-      authorName: 'Vikram Patil',
-      role: 'Product Manager',
-      organization: 'Field Logistics Initiative',
-      projectContext: 'Android Field Terminal',
-      quote:
-        'Their native Kotlin offline-first design meant our field staff stopped losing order entries in low-coverage zones. Syncing back to the central sheet just works.',
-      verifiedType: 'Technical Advisory',
-    },
-  ],
+  // Intentionally empty: real client testimonials are published from the admin portal.
+  testimonials: [],
   faqs: [
     {
       id: 'faq-1',

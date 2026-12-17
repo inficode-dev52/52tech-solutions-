@@ -1,47 +1,127 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ============================================================================
+   PREMIUM THEME — "Machined copper on graphite"
+   Every legacy utility (slate / zinc / orange / red / emerald) is remapped here,
+   so the whole public site restyles from one place without touching logic.
+   ============================================================================ */
+@theme {
+  --color-canvas: #0d0e11;
+  --color-surface: #131519;
+  --color-ink: #f3f1ed;
+
+  --color-brand: #ff9457;
+  --color-brand-hover: #ffb98c;
+  --color-accent: #ff7a2f;
+  --color-cta: #d94f0b;
+  --color-cta-hover: #ee5f14;
+
+  --color-slate-50: #121418;
+  --color-slate-100: #1a1c21;
+  --color-slate-200: #262930;
+  --color-slate-300: #353943;
+  --color-slate-400: #4b505c;
+  --color-slate-600: #a7acb7;
+
+  --color-zinc-400: #7d8290;
+  --color-zinc-500: #8f94a1;
+  --color-zinc-600: #a9aeb9;
+  --color-zinc-700: #c6cad2;
+
+  --color-orange-50: #2a1a10;
+  --color-orange-200: #5a3118;
+  --color-red-50: #2b1417;
+  --color-red-200: #5b262b;
+  --color-red-300: #7a2e35;
+  --color-red-600: #f87171;
+  --color-red-700: #fca5a5;
+  --color-red-800: #fecaca;
+  --color-emerald-50: #10261e;
+  --color-emerald-200: #1e5a44;
+  --color-emerald-600: #34d399;
+  --color-emerald-700: #6ee7b7;
+
+  --font-display: 'Bricolage Grotesque', 'Noto Sans Devanagari', system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
 @layer base {
   :root {
     --font-display: 'Bricolage Grotesque', 'Noto Sans Devanagari', system-ui, sans-serif;
     --font-sans: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-
-    --bg-canvas: #06080D;
-    --bg-surface: #0D111A;
-    --bg-elevated: #121824;
-    --border-hairline: rgba(226, 232, 240, 0.1);
-    --text-primary: #F4F6FA;
-    --text-secondary: #94A3B8;
-    --accent-primary: #3B82F6;
-    --accent-deep: #2563EB;
+    --copper-1: #ffa066;
+    --copper-2: #ff7a2f;
+    --copper-3: #c2410c;
+    color-scheme: dark;
   }
 
   html {
     font-family: var(--font-sans);
-    background-color: var(--bg-canvas);
-    color: var(--text-primary);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
     scroll-behavior: smooth;
     overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
   body {
     overflow-x: clip;
+    background-color: var(--color-canvas);
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  /* Fine film grain over the whole page: gives flat dark surfaces a physical feel */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    opacity: 0.045;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  ::selection {
+    background: rgba(255, 122, 47, 0.35);
+    color: #fff;
   }
 
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
     text-wrap: balance;
+    letter-spacing: -0.022em;
   }
 
   .font-mono {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
+
+  input, textarea, select {
+    color: var(--color-ink);
+    color-scheme: dark;
+  }
+
+  input::placeholder, textarea::placeholder {
+    color: #6c717e;
+  }
+
+  /* Slim dark scrollbar */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #353943 transparent;
+  }
 }
 
-/* Custom Motion Design System — Compositor-Only (transform, opacity, filter) */
+/* ============================================================================
+   CUSTOM MOTION DESIGN SYSTEM — Compositor-Only (transform, opacity, clip-path)
+   ============================================================================ */
+
 @keyframes pageEntryFade {
   from {
     opacity: 0;
@@ -56,7 +136,7 @@
 @keyframes pageEntrySlideLeft {
   from {
     opacity: 0;
-    transform: translateX(20px);
+    transform: translateX(22px);
   }
   to {
     opacity: 1;
@@ -79,12 +159,12 @@
   from {
     opacity: 0;
     transform: translateY(22px);
-    filter: blur(4px);
+    clip-path: inset(0 0 100% 0);
   }
   to {
     opacity: 1;
     transform: translateY(0);
-    filter: blur(0);
+    clip-path: inset(0 0 0% 0);
   }
 }
 
@@ -99,25 +179,69 @@
   }
 }
 
-@keyframes floatSlow {
-  0%, 100% {
-    transform: translateY(0px);
+@keyframes logoPartLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
   }
-  50% {
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes logoPartRight {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes skeletonShimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes modalEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes drawerEnter {
+  from {
+    opacity: 0;
     transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
 .animate-page-fade {
-  animation: pageEntryFade 0.52s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: pageEntryFade 0.48s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-page-slide {
-  animation: pageEntrySlideLeft 0.52s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: pageEntrySlideLeft 0.48s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-page-scale {
-  animation: pageEntryScale 0.56s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: pageEntryScale 0.52s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-title-reveal {
@@ -125,52 +249,243 @@
 }
 
 .animate-preloader-bar {
-  animation: preloaderLine 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: preloaderLine 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.animate-float-slow {
-  animation: floatSlow 6s ease-in-out infinite;
+.animate-logo-part-left {
+  animation: logoPartLeft 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* Scroll-triggered reveal transitions */
+.animate-logo-part-right {
+  animation: logoPartRight 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+}
+
+.animate-modal-in {
+  animation: modalEnter 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-drawer-down {
+  animation: drawerEnter 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Shimmer overlay for Skeleton Loading System */
+.skeleton-shimmer {
+  position: relative;
+  overflow: hidden;
+  background-color: #1a1c21;
+}
+
+.skeleton-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.07) 50%,
+    transparent 100%
+  );
+  animation: skeletonShimmer 1.35s ease-in-out infinite;
+}
+
+/* Distinct Section Scroll-Reveal Identities */
 .reveal-base {
   opacity: 0;
   transform: translateY(20px);
   transition:
-    opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
   will-change: opacity, transform;
-}
-
-.reveal-base.is-visible {
-  opacity: 1;
-  transform: translateY(0);
 }
 
 .reveal-left {
   opacity: 0;
   transform: translateX(-24px);
   transition:
-    opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
   will-change: opacity, transform;
 }
 
-.reveal-left.is-visible {
-  opacity: 1;
-  transform: translateX(0);
+.reveal-right {
+  opacity: 0;
+  transform: translateX(24px);
+  transition:
+    opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
 }
 
-/* Interactive tactile card elevation */
-.card-interactive {
+.reveal-scale {
+  opacity: 0;
+  transform: scale(0.95) translateY(12px);
   transition:
-    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 0.2s ease,
-    background-color 0.2s ease;
+    opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.reveal-mask {
+  opacity: 0;
+  clip-path: inset(12% 0 0 0 round 12px);
+  transform: translateY(14px);
+  transition:
+    opacity 0.72s cubic-bezier(0.16, 1, 0.3, 1),
+    clip-path 0.72s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.72s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, clip-path, transform;
+}
+
+.reveal-line {
+  opacity: 0;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition:
+    opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal-base.is-visible,
+.reveal-left.is-visible,
+.reveal-right.is-visible,
+.reveal-scale.is-visible,
+.reveal-mask.is-visible {
+  opacity: 1;
+  transform: none;
+  clip-path: inset(0 0 0 0 round 12px);
+}
+
+.reveal-line.is-visible {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+/* Interactive card: lift + copper spotlight that follows the pointer */
+.card-interactive {
+  position: relative;
+  isolation: isolate;
+  transition:
+    transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.28s ease,
+    box-shadow 0.28s ease,
+    background-color 0.28s ease;
+}
+
+.card-interactive::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 0%),
+    rgba(255, 122, 47, 0.13),
+    transparent 60%
+  );
+  transition: opacity 0.3s ease;
 }
 
 .card-interactive:hover {
   transform: translateY(-3px);
+  box-shadow:
+    0 22px 48px -22px rgba(0, 0, 0, 0.8),
+    0 0 0 1px rgba(255, 122, 47, 0.12);
+}
+
+.card-interactive:hover::after {
+  opacity: 1;
+}
+
+/* Tactile premium button micro-interaction */
+.btn-premium {
+  transition:
+    transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.25s ease;
+}
+
+.btn-premium:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 30px -10px rgba(255, 110, 30, 0.55);
+}
+
+.btn-premium:active {
+  transform: scale(0.97);
+}
+
+/* Primary copper button finish: top-lit metal */
+.btn-copper {
+  background-image: linear-gradient(180deg, #f2681a 0%, #d94f0b 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 8px 24px -12px rgba(255, 110, 30, 0.7);
+}
+
+.btn-copper:hover {
+  background-image: linear-gradient(180deg, #ff7a2f 0%, #e4580f 100%);
+}
+
+/* Glass panel */
+.glass {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015));
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* Soft copper aura behind hero & CTA */
+.aura-copper {
+  background:
+    radial-gradient(60% 55% at 78% 30%, rgba(255, 122, 47, 0.22), transparent 70%),
+    radial-gradient(45% 45% at 12% 85%, rgba(255, 148, 87, 0.08), transparent 70%);
+}
+
+.text-metal {
+  background-image: linear-gradient(180deg, #ffffff 0%, #c9ccd4 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.hairline-copper {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 122, 47, 0.7), transparent);
+}
+
+/* Technology ticker */
+@keyframes tickerSlide {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.ticker-track {
+  display: flex;
+  width: max-content;
+  animation: tickerSlide 48s linear infinite;
+}
+
+.ticker-mask {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+
+.ticker-mask:hover .ticker-track {
+  animation-play-state: paused;
+}
+
+@keyframes pulseDot {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 122, 47, 0.55); }
+  50% { box-shadow: 0 0 0 7px rgba(255, 122, 47, 0); }
+}
+
+.pulse-dot {
+  animation: pulseDot 2.4s ease-out infinite;
 }
 
 /* Respect prefers-reduced-motion strictly */
@@ -184,22 +499,33 @@
     transition-duration: 0.01ms !important;
   }
   .reveal-base,
-  .reveal-left {
+  .reveal-left,
+  .reveal-right,
+  .reveal-scale,
+  .reveal-mask,
+  .reveal-line {
     opacity: 1 !important;
     transform: none !important;
+    clip-path: none !important;
+  }
+  .skeleton-shimmer::after {
+    animation: none !important;
+  }
+  .ticker-track {
+    animation: none !important;
   }
 }
 
 /* Accessible visible focus rings */
 :focus-visible {
-  outline: 2px solid #3B82F6;
+  outline: 2px solid #ff7a2f;
   outline-offset: 2px;
 }
 
-/* Custom hairline grid pattern background */
+/* Architectural silver hairline grid pattern background */
 .bg-architectural-grid {
   background-image:
-    linear-gradient(to right, rgba(226, 232, 240, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(226, 232, 240, 0.04) 1px, transparent 1px);
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
   background-size: 64px 64px;
 }

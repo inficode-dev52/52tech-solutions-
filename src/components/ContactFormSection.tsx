@@ -15,13 +15,11 @@ export function ContactFormSection({ defaultService = '' }: ContactFormProps) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [budget, setBudget] = useState('');
-  const [timeline, setTimeline] = useState('');
   const [description, setDescription] = useState('');
   const [honeypot, setHoneypot] = useState('');
   const [formLoadedAt] = useState(() => Date.now());
 
-  const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
+  const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error' | 'fallback'>('idle');
   const [errorMsg, setErrorMsg] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -63,18 +61,32 @@ export function ContactFormSection({ defaultService = '' }: ContactFormProps) {
           name: name.trim(),
           email: email.trim(),
           phone: phone.trim(),
-          budget: budget.trim(),
-          timeline: timeline.trim(),
+          budget: '',
+          timeline: '',
           description: description.trim(),
           website_url_check: honeypot,
           elapsedMs: Date.now() - formLoadedAt,
         }),
       });
 
-      const json = (await res.json()) as { ok?: boolean; error?: string };
-      if (!res.ok || !json.ok) {
+      let json: { ok?: boolean; error?: string; channels?: { rtdb?: boolean; email?: boolean } } = {};
+      try {
+        json = await res.json();
+      } catch {
+        json = {};
+      }
+
+      // Rejected for a user-fixable reason (spam trap, rate limit, bad input): show it inline.
+      if (res.status === 400 || res.status === 429) {
         setStatus('error');
-        setErrorMsg(json.error || 'Unable to submit enquiry right now. Please email or message on WhatsApp.');
+        setErrorMsg(json.error || 'Please check your details and try again.');
+        return;
+      }
+
+      const delivered = res.ok && json.ok && (!json.channels || json.channels.rtdb || json.channels.email);
+      if (!delivered) {
+        // Server could not confirm delivery: hand the enquiry over via WhatsApp / email instead of losing it.
+        setStatus('fallback');
         return;
       }
 
@@ -82,57 +94,68 @@ export function ContactFormSection({ defaultService = '' }: ContactFormProps) {
       setName('');
       setEmail('');
       setPhone('');
-      setBudget('');
-      setTimeline('');
       setDescription('');
     } catch {
-      setStatus('error');
-      setErrorMsg('Network connection error. Please retry or contact us directly via email/WhatsApp.');
+      setStatus('fallback');
     }
   };
+
+  const enquiryText = [
+    `New enquiry for ${data.siteSettings.companyName}`,
+    `Service: ${service}`,
+    `Name: ${name}`,
+    `Email: ${email}`,
+    phone ? `Phone: ${phone}` : '',
+    '',
+    description,
+  ]
+    .filter((line, idx) => line !== '' || idx > 0)
+    .join('\n');
+  const waLink = `${data.siteSettings.whatsappUrl}${data.siteSettings.whatsappUrl.includes('?') ? '&' : '?'}text=${encodeURIComponent(enquiryText)}`;
+  const mailLink = `mailto:${data.siteSettings.email}?subject=${encodeURIComponent(`Enquiry: ${service} — ${name}`)}&body=${encodeURIComponent(enquiryText)}`;
 
   return (
     <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
       {/* Direct channels */}
       <div className="lg:col-span-5 space-y-6">
         <div className="space-y-3">
-          <h2 className="font-display text-2xl font-semibold text-[#F4F6FA] sm:text-3xl">
+          <h2 className="font-display text-2xl font-semibold text-ink sm:text-3xl">
             {t.contact.heading}
           </h2>
-          <p className="text-sm leading-relaxed text-slate-300">
+          <p className="text-sm leading-relaxed text-zinc-600">
             {t.contact.subheading}
           </p>
         </div>
 
-        <div className="space-y-4 border-t border-slate-800/80 pt-6">
+        <div className="space-y-4 border-t border-slate-200 pt-6">
           <a
             href={data.siteSettings.whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center justify-between rounded-xl border border-slate-800 bg-[#0D111A] p-4 transition-colors hover:border-[#3B82F6]"
+            className="card-interactive group flex items-center justify-between rounded-xl border border-slate-200 bg-surface p-4 hover:border-accent"
           >
             <div className="flex items-center gap-3.5">
-              <MessageSquare className="h-5 w-5 text-[#3B82F6]" aria-hidden="true" />
+              <MessageSquare className="h-5 w-5 text-accent transition-transform duration-200 group-hover:scale-110" aria-hidden="true" />
               <div>
-                <div className="text-sm font-semibold text-[#F4F6FA]">{t.contact.whatsappCta}</div>
-                <div className="text-xs font-mono text-slate-400">{data.siteSettings.whatsappNumber}</div>
+                <div className="text-sm font-semibold text-ink">{t.contact.whatsappCta}</div>
+                <div className="text-xs font-mono text-zinc-600">{data.siteSettings.whatsappNumber}</div>
               </div>
             </div>
-            <ArrowRight className="h-4 w-4 text-slate-400" aria-hidden="true" />
+            <ArrowRight className="h-4 w-4 text-zinc-500 transition-transform duration-200 group-hover:translate-x-1 group-hover:text-brand" aria-hidden="true" />
           </a>
 
           <a
             href={`mailto:${data.siteSettings.email}`}
-            className="flex items-center justify-between rounded-xl border border-slate-800 bg-[#0D111A] p-4 transition-colors hover:border-[#3B82F6]"
+            className="card-interactive group flex items-center justify-between rounded-xl border border-slate-200 bg-surface p-4 hover:border-accent"
           >
             <div className="flex items-center gap-3.5">
-              <Mail className="h-5 w-5 text-[#3B82F6]" aria-hidden="true" />
+              <Mail className="h-5 w-5 text-accent transition-transform duration-200 group-hover:scale-110" aria-hidden="true" />
               <div>
-                <div className="text-sm font-semibold text-[#F4F6FA]">{t.contact.emailCta}</div>
-                <div className="text-xs text-slate-400">{data.siteSettings.email}</div>
+                <div className="text-sm font-semibold text-ink">{t.contact.emailCta}</div>
+                <div className="text-xs text-zinc-600">{data.siteSettings.email}</div>
               </div>
             </div>
-            <ArrowRight className="h-4 w-4 text-slate-400" aria-hidden="true" />
+            <ArrowRight className="h-4 w-4 text-zinc-500 transition-transform duration-200 group-hover:translate-x-1 group-hover:text-brand" aria-hidden="true" />
           </a>
         </div>
       </div>
@@ -142,30 +165,68 @@ export function ContactFormSection({ defaultService = '' }: ContactFormProps) {
         {status === 'success' ? (
           <div
             role="status"
-            className="rounded-xl border border-emerald-800/60 bg-[#0D111A] p-8 space-y-3"
+            className="animate-modal-in rounded-xl border border-emerald-200 bg-emerald-50/60 p-8 space-y-3"
           >
-            <div className="flex items-center gap-2.5 text-emerald-400">
+            <div className="flex items-center gap-2.5 text-emerald-700">
               <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
-              <h3 className="font-display text-lg font-semibold text-[#F4F6FA]">
+              <h3 className="font-display text-lg font-semibold text-ink">
                 {t.contact.successTitle}
               </h3>
             </div>
-            <p className="text-sm text-slate-300 leading-relaxed">{t.contact.successBody}</p>
+            <p className="text-sm text-zinc-700 leading-relaxed">{t.contact.successBody}</p>
             <button
               type="button"
               onClick={() => setStatus('idle')}
-              className="mt-2 inline-flex min-h-[40px] items-center rounded-lg border border-slate-700 px-4 py-2 text-xs font-semibold text-slate-200 hover:border-slate-500"
+              className="btn-premium mt-2 inline-flex min-h-[40px] items-center rounded-xl border border-slate-300 bg-canvas px-4 py-2 text-xs font-semibold text-ink hover:border-slate-400"
             >
               Submit Another Enquiry
+            </button>
+          </div>
+        ) : status === 'fallback' ? (
+          <div role="status" className="animate-modal-in glass rounded-2xl p-6 sm:p-8 space-y-5">
+            <div className="flex items-start gap-3">
+              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
+              <div className="space-y-1.5">
+                <h3 className="font-display text-lg font-semibold text-ink">One more tap to send it</h3>
+                <p className="text-sm leading-relaxed text-zinc-600">
+                  Our online inbox could not confirm your enquiry, so nothing has been lost. Your details are
+                  already filled in: send them to us on WhatsApp or email and we will reply the same day.
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <a
+                href={waLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-premium btn-copper inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold text-white"
+              >
+                <MessageSquare className="h-4 w-4" aria-hidden="true" />
+                <span>Send on WhatsApp</span>
+              </a>
+              <a
+                href={mailLink}
+                className="btn-premium glass inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold text-ink"
+              >
+                <Mail className="h-4 w-4" aria-hidden="true" />
+                <span>Send by email</span>
+              </a>
+            </div>
+            <button
+              type="button"
+              onClick={() => setStatus('idle')}
+              className="text-xs font-medium text-zinc-500 underline-offset-4 hover:text-ink hover:underline"
+            >
+              Edit my details
             </button>
           </div>
         ) : (
           <form
             onSubmit={handleSubmit}
             noValidate
-            className="rounded-xl border border-slate-800/90 bg-[#0D111A] p-6 sm:p-8 space-y-5"
+            className="glass rounded-2xl p-6 sm:p-8 space-y-5"
           >
-            {/* Hidden honeypot field for spam protection */}
+            {/* Hidden honeypot field */}
             <div className="sr-only" aria-hidden="true">
               <label htmlFor="website_url_check">Leave this field empty</label>
               <input
@@ -180,7 +241,7 @@ export function ContactFormSection({ defaultService = '' }: ContactFormProps) {
             </div>
 
             <div>
-              <label htmlFor="contact-service" className="block text-xs font-medium text-slate-300 mb-2">
+              <label htmlFor="contact-service" className="block text-xs font-semibold text-zinc-700 mb-2">
                 {t.contact.serviceLabel} *
               </label>
               <select
@@ -188,7 +249,7 @@ export function ContactFormSection({ defaultService = '' }: ContactFormProps) {
                 required
                 value={service}
                 onChange={(e) => setService(e.target.value)}
-                className="w-full min-h-[44px] rounded-lg border border-slate-700/80 bg-[#06080D] px-3.5 text-sm text-[#F4F6FA] focus:border-[#3B82F6] focus:outline-none"
+                className="w-full min-h-[44px] rounded-xl border border-slate-300 bg-canvas px-3.5 text-sm text-ink focus:border-accent focus:outline-none"
               >
                 <option value="">{t.contact.servicePlaceholder}</option>
                 {data.services.map((svc) => (
@@ -202,7 +263,7 @@ export function ContactFormSection({ defaultService = '' }: ContactFormProps) {
 
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <div>
-                <label htmlFor="contact-name" className="block text-xs font-medium text-slate-300 mb-2">
+                <label htmlFor="contact-name" className="block text-xs font-semibold text-zinc-700 mb-2">
                   {t.contact.nameLabel} *
                 </label>
                 <input
@@ -212,11 +273,11 @@ export function ContactFormSection({ defaultService = '' }: ContactFormProps) {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Aarav Sharma"
-                  className="w-full min-h-[44px] rounded-lg border border-slate-700/80 bg-[#06080D] px-3.5 text-sm text-[#F4F6FA] placeholder:text-slate-600 focus:border-[#3B82F6] focus:outline-none"
+                  className="w-full min-h-[44px] rounded-xl border border-slate-300 bg-canvas px-3.5 text-sm text-ink placeholder:text-zinc-400 focus:border-accent focus:outline-none"
                 />
               </div>
               <div>
-                <label htmlFor="contact-email" className="block text-xs font-medium text-slate-300 mb-2">
+                <label htmlFor="contact-email" className="block text-xs font-semibold text-zinc-700 mb-2">
                   {t.contact.emailLabel} *
                 </label>
                 <input
@@ -226,62 +287,27 @@ export function ContactFormSection({ defaultService = '' }: ContactFormProps) {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@company.com"
-                  className="w-full min-h-[44px] rounded-lg border border-slate-700/80 bg-[#06080D] px-3.5 text-sm text-[#F4F6FA] placeholder:text-slate-600 focus:border-[#3B82F6] focus:outline-none"
+                  className="w-full min-h-[44px] rounded-xl border border-slate-300 bg-canvas px-3.5 text-sm text-ink placeholder:text-zinc-400 focus:border-accent focus:outline-none"
                 />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
-              <div>
-                <label htmlFor="contact-phone" className="block text-xs font-medium text-slate-300 mb-2">
-                  {t.contact.phoneLabel}
-                </label>
-                <input
-                  id="contact-phone"
-                  type="tel"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="+91 98XXXXXXXX"
-                  className="w-full min-h-[44px] rounded-lg border border-slate-700/80 bg-[#06080D] px-3.5 text-sm text-[#F4F6FA] placeholder:text-slate-600 focus:border-[#3B82F6] focus:outline-none"
-                />
-              </div>
-              <div>
-                <label htmlFor="contact-budget" className="block text-xs font-medium text-slate-300 mb-2">
-                  {t.contact.budgetLabel}
-                </label>
-                <select
-                  id="contact-budget"
-                  value={budget}
-                  onChange={(e) => setBudget(e.target.value)}
-                  className="w-full min-h-[44px] rounded-lg border border-slate-700/80 bg-[#06080D] px-3.5 text-sm text-[#F4F6FA] focus:border-[#3B82F6] focus:outline-none"
-                >
-                  <option value="">Prefer to discuss</option>
-                  <option value="Under ₹50,000">Under ₹50,000</option>
-                  <option value="₹50,000 – ₹1,50,000">₹50,000 – ₹1,50,000</option>
-                  <option value="₹1,50,000 – ₹5,00,000">₹1,50,000 – ₹5,00,000</option>
-                  <option value="₹5,00,000+">₹5,00,000+</option>
-                </select>
-              </div>
-              <div>
-                <label htmlFor="contact-timeline" className="block text-xs font-medium text-slate-300 mb-2">
-                  {t.contact.timelineLabel}
-                </label>
-                <select
-                  id="contact-timeline"
-                  value={timeline}
-                  onChange={(e) => setTimeline(e.target.value)}
-                  className="w-full min-h-[44px] rounded-lg border border-slate-700/80 bg-[#06080D] px-3.5 text-sm text-[#F4F6FA] focus:border-[#3B82F6] focus:outline-none"
-                >
-                  <option value="">Flexible</option>
-                  <option value="Immediate (2–4 weeks)">Immediate (2–4 weeks)</option>
-                  <option value="1–2 months">1–2 months</option>
-                  <option value="3+ months">3+ months</option>
-                </select>
               </div>
             </div>
 
             <div>
-              <label htmlFor="contact-desc" className="block text-xs font-medium text-slate-300 mb-2">
+              <label htmlFor="contact-phone" className="block text-xs font-semibold text-zinc-700 mb-2">
+                {t.contact.phoneLabel}
+              </label>
+              <input
+                id="contact-phone"
+                type="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="+91 98XXXXXXXX"
+                className="w-full min-h-[48px] rounded-xl border border-slate-300 bg-canvas px-4 text-sm text-ink placeholder:text-zinc-400 focus:border-accent focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="contact-desc" className="block text-xs font-semibold text-zinc-700 mb-2">
                 {t.contact.descriptionLabel} *
               </label>
               <textarea
@@ -291,16 +317,16 @@ export function ContactFormSection({ defaultService = '' }: ContactFormProps) {
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Outline your goals, key workflows, users, or existing tools..."
-                className="w-full rounded-lg border border-slate-700/80 bg-[#06080D] p-3.5 text-sm text-[#F4F6FA] placeholder:text-slate-600 focus:border-[#3B82F6] focus:outline-none"
+                className="w-full rounded-xl border border-slate-300 bg-canvas p-3.5 text-sm text-ink placeholder:text-zinc-400 focus:border-accent focus:outline-none"
               />
             </div>
 
             {status === 'error' && errorMsg && (
               <div
                 role="alert"
-                className="flex items-start gap-2.5 rounded-lg border border-red-800/70 bg-red-950/30 p-3.5 text-xs text-red-200"
+                className="flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 p-3.5 text-xs text-red-800"
               >
-                <AlertCircle className="h-4 w-4 shrink-0 text-red-400 mt-0.5" aria-hidden="true" />
+                <AlertCircle className="h-4 w-4 shrink-0 text-red-600 mt-0.5" aria-hidden="true" />
                 <span>{errorMsg}</span>
               </div>
             )}
@@ -308,7 +334,7 @@ export function ContactFormSection({ defaultService = '' }: ContactFormProps) {
             <button
               type="submit"
               disabled={status === 'submitting'}
-              className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-lg bg-[#2563EB] px-6 py-3 text-sm font-semibold text-white transition-all duration-150 hover:bg-[#3B82F6] active:scale-[0.99] disabled:opacity-60 sm:w-auto"
+              className="btn-premium btn-copper group inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full px-8 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
             >
               {status === 'submitting' ? (
                 <>
@@ -318,7 +344,7 @@ export function ContactFormSection({ defaultService = '' }: ContactFormProps) {
               ) : (
                 <>
                   <span>{t.contact.submitButton}</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true" />
                 </>
               )}
             </button>

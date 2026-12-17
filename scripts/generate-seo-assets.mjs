@@ -50,6 +50,18 @@ async function run() {
     fs.mkdirSync(distDir, { recursive: true });
   }
 
+  // Only emit static dist/sitemap.xml & dist/robots.txt if SITE_URL is explicitly configured
+  // so Cloudflare Pages Functions (/functions/sitemap.xml.ts & /functions/robots.txt.ts)
+  // serve absolute canonical URLs dynamically for whatever custom/pages.dev domain is active.
+  if (!configuredOrigin) {
+    const staleSitemap = path.join(distDir, 'sitemap.xml');
+    const staleRobots = path.join(distDir, 'robots.txt');
+    if (fs.existsSync(staleSitemap)) fs.unlinkSync(staleSitemap);
+    if (fs.existsSync(staleRobots)) fs.unlinkSync(staleRobots);
+    console.log('SITE_URL not set at build time; /sitemap.xml and /robots.txt will be served dynamically with live origin by Cloudflare Pages Functions / Express.');
+    return;
+  }
+
   const routeSet = new Set(staticRoutes);
   const lastModMap = new Map(staticRoutes.map((r) => [r, today]));
 
@@ -78,12 +90,9 @@ async function run() {
       }
     }
   } catch {
-    console.log('Using default published catalog for build-time SEO sitemap.');
+    console.log('Using bundled published catalog for build-time SEO sitemap.');
   }
 
-  // Note: If SITE_URL is not yet provided at build time, use __CANONICAL_ORIGIN__ token in static XML
-  // or configured origin. Dynamic /sitemap.xml endpoint on Worker/Express always resolves live absolute origin.
-  const baseUrl = configuredOrigin || '';
   const urls = Array.from(routeSet).filter(
     (p) => !p.includes('/admin') && !p.includes('/api/')
   );
@@ -92,14 +101,13 @@ async function run() {
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
     ...urls.map((p) => {
-      const loc = baseUrl ? `${baseUrl}${p}` : p;
+      const loc = `${configuredOrigin}${p}`;
       const lm = lastModMap.get(p) || today;
       return `  <url>\n    <loc>${escapeXml(loc)}</loc>\n    <lastmod>${escapeXml(lm)}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>${p === '/' ? '1.0' : '0.8'}</priority>\n  </url>`;
     }),
     '</urlset>',
   ].join('\n');
 
-  // Basic XML validation check
   if (!xml.startsWith('<?xml') || !xml.includes('<urlset') || !xml.includes('</urlset>')) {
     throw new Error('Generated sitemap.xml failed structural validation.');
   }
@@ -111,11 +119,11 @@ async function run() {
     'Allow: /',
     'Disallow: /api/',
     '',
-    baseUrl ? `Sitemap: ${baseUrl}/sitemap.xml` : '# Sitemap URL served dynamically at /sitemap.xml once SITE_URL is set',
+    `Sitemap: ${configuredOrigin}/sitemap.xml`,
   ].join('\n');
 
   fs.writeFileSync(path.join(distDir, 'robots.txt'), robotsTxt, 'utf-8');
-  console.log(`Generated dist/sitemap.xml (${urls.length} URLs) and dist/robots.txt`);
+  console.log(`Generated dist/sitemap.xml (${urls.length} URLs) and dist/robots.txt for ${configuredOrigin}`);
 }
 
 run();

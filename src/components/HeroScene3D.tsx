@@ -23,8 +23,8 @@ export function HeroScene3D() {
       return;
     }
 
-    const width = container.clientWidth || 560;
-    const height = container.clientHeight || 480;
+    const width = container.clientWidth || 520;
+    const height = container.clientHeight || 440;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(width, height);
     container.innerHTML = '';
@@ -37,52 +37,52 @@ export function HeroScene3D() {
     const group = new THREE.Group();
     scene.add(group);
 
-    // Core precision faceted polyhedron
+    // Core precision faceted wireframe in precision orange
     const coreGeo = new THREE.IcosahedronGeometry(1.38, 1);
     const coreWire = new THREE.WireframeGeometry(coreGeo);
     const coreMat = new THREE.LineBasicMaterial({
-      color: 0x3b82f6,
+      color: 0xea580c,
       transparent: true,
-      opacity: 0.72,
+      opacity: 0.78,
     });
     const coreMesh = new THREE.LineSegments(coreWire, coreMat);
     group.add(coreMesh);
 
-    // Inner dark metallic solid to anchor depth
+    // Inner brushed charcoal-silver faceted polyhedron
     const innerGeo = new THREE.OctahedronGeometry(0.86, 0);
     const innerMat = new THREE.MeshStandardMaterial({
-      color: 0x0d1526,
-      metalness: 0.85,
-      roughness: 0.25,
+      color: 0xc7cad2,
+      metalness: 0.9,
+      roughness: 0.22,
       flatShading: true,
     });
     const innerSolid = new THREE.Mesh(innerGeo, innerMat);
     group.add(innerSolid);
 
-    // Precision architectural orbital rings
-    const ringGeo1 = new THREE.TorusGeometry(2.05, 0.012, 8, 96);
+    // Brushed silver orbital ring
+    const ringGeo1 = new THREE.TorusGeometry(2.05, 0.015, 8, 96);
     const ringMat1 = new THREE.MeshBasicMaterial({
-      color: 0x94a3b8,
+      color: 0xa3a8b5,
       transparent: true,
-      opacity: 0.35,
+      opacity: 0.5,
     });
     const ring1 = new THREE.Mesh(ringGeo1, ringMat1);
     ring1.rotation.x = Math.PI * 0.34;
     ring1.rotation.y = Math.PI * 0.14;
     group.add(ring1);
 
-    const ringGeo2 = new THREE.TorusGeometry(2.42, 0.008, 8, 96);
+    const ringGeo2 = new THREE.TorusGeometry(2.42, 0.01, 8, 96);
     const ringMat2 = new THREE.MeshBasicMaterial({
-      color: 0x3b82f6,
+      color: 0xea580c,
       transparent: true,
-      opacity: 0.28,
+      opacity: 0.35,
     });
     const ring2 = new THREE.Mesh(ringGeo2, ringMat2);
     ring2.rotation.x = -Math.PI * 0.28;
     ring2.rotation.z = Math.PI * 0.2;
     group.add(ring2);
 
-    // Subtle spatial vertex nodes
+    // Charcoal architectural vertex nodes
     const nodesGeo = new THREE.BufferGeometry();
     const nodeCount = 48;
     const positions = new Float32Array(nodeCount * 3);
@@ -96,21 +96,21 @@ export function HeroScene3D() {
     }
     nodesGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     const nodesMat = new THREE.PointsMaterial({
-      color: 0xe2e8f0,
-      size: 0.045,
+      color: 0xe5e7ec,
+      size: 0.05,
       transparent: true,
-      opacity: 0.65,
+      opacity: 0.7,
     });
     const points = new THREE.Points(nodesGeo, nodesMat);
     group.add(points);
 
-    // Lighting
-    const ambient = new THREE.AmbientLight(0xffffff, 0.7);
+    // Studio light setup for crisp white-silver contrast
+    const ambient = new THREE.AmbientLight(0xffffff, 0.55);
     scene.add(ambient);
-    const keyLight = new THREE.DirectionalLight(0x60a5fa, 2.2);
+    const keyLight = new THREE.DirectionalLight(0xf97316, 1.8);
     keyLight.position.set(4, 4, 5);
     scene.add(keyLight);
-    const rimLight = new THREE.DirectionalLight(0xf4f6fa, 1.1);
+    const rimLight = new THREE.DirectionalLight(0xe2e8f0, 1.5);
     rimLight.position.set(-4, -2, -3);
     scene.add(rimLight);
 
@@ -138,8 +138,8 @@ export function HeroScene3D() {
 
     const onResize = () => {
       if (!container || !renderer) return;
-      const w = container.clientWidth || 560;
-      const h = container.clientHeight || 480;
+      const w = container.clientWidth || 520;
+      const h = container.clientHeight || 440;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
@@ -158,7 +158,7 @@ export function HeroScene3D() {
       ring1.rotation.z = elapsed * 0.09;
       ring2.rotation.y = -elapsed * 0.07;
       points.rotation.y = elapsed * 0.05;
-      group.position.y = Math.sin(elapsed * 0.9) * 0.08;
+      group.position.y = Math.sin(elapsed * 0.9) * 0.07;
       renderer.render(scene, camera);
     };
     animate();
@@ -185,12 +185,12 @@ export function HeroScene3D() {
 
   if (fallbackMode) {
     return (
-      <div className="relative flex h-full w-full items-center justify-center">
-        <svg viewBox="0 0 320 320" className="h-72 w-72 text-[#3B82F6]" aria-hidden="true">
-          <circle cx="160" cy="160" r="128" fill="none" stroke="currentColor" strokeOpacity="0.25" strokeWidth="1" />
-          <circle cx="160" cy="160" r="96" fill="none" stroke="#94A3B8" strokeOpacity="0.3" strokeWidth="1" strokeDasharray="4 6" />
-          <polygon points="160,44 260,102 260,218 160,276 60,218 60,102" fill="none" stroke="currentColor" strokeWidth="1.5" />
-          <polygon points="160,82 226,120 226,200 160,238 94,200 94,120" fill="#0D1526" stroke="#94A3B8" strokeOpacity="0.45" strokeWidth="1" />
+      <div className="relative flex h-[340px] w-full items-center justify-center sm:h-[420px]">
+        <svg viewBox="0 0 320 320" className="h-72 w-72 text-accent" aria-hidden="true">
+          <circle cx="160" cy="160" r="128" fill="none" stroke="currentColor" strokeOpacity="0.3" strokeWidth="1.2" />
+          <circle cx="160" cy="160" r="96" fill="none" stroke="#64748B" strokeOpacity="0.4" strokeWidth="1" strokeDasharray="4 6" />
+          <polygon points="160,44 260,102 260,218 160,276 60,218 60,102" fill="none" stroke="currentColor" strokeWidth="1.6" />
+          <polygon points="160,82 226,120 226,200 160,238 94,200 94,120" fill="#1f2127" stroke="#94A3B8" strokeWidth="1" />
         </svg>
       </div>
     );
@@ -199,7 +199,7 @@ export function HeroScene3D() {
   return (
     <div
       ref={mountRef}
-      className="h-[340px] w-full sm:h-[420px] lg:h-[480px]"
+      className="h-[340px] w-full sm:h-[420px] lg:h-[460px]"
       aria-label="Interactive 3D architectural geometry representing 52 Tech Solutions engineering systems"
     />
   );

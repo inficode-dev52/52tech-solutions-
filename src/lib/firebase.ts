@@ -48,14 +48,15 @@ export async function readPublicNode<T>(subPath: string): Promise<T | null> {
       return snapshot.val() as T;
     }
     return null;
-  } catch {
-    return null;
+  } catch (err) {
+    throw err instanceof Error ? err : new Error('Failed to read database node');
   }
 }
 
 export function subscribePublicNode<T>(
   subPath: string,
-  onData: (val: T | null) => void
+  onData: (val: T | null) => void,
+  onError?: (err: Error) => void
 ): Unsubscribe {
   const cleanPath = subPath.replace(/^\/+/, '');
   const nodeRef = ref(rtdb, `public/${cleanPath}`);
@@ -64,8 +65,12 @@ export function subscribePublicNode<T>(
     (snapshot) => {
       onData(snapshot.exists() ? (snapshot.val() as T) : null);
     },
-    () => {
-      onData(null);
+    (err) => {
+      if (onError) {
+        onError(err);
+      } else {
+        onData(null);
+      }
     }
   );
 }

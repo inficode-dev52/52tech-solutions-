@@ -53,7 +53,7 @@ export function SeoHead({
       window.location.origin;
 
     const canonicalUrl = `${configuredOrigin}${location.pathname}`;
-    const resolvedImage = ogImage || data.siteSettings.defaultOgImage || '/src/assets/images/hero_architecture_studio_1797485514798.jpg';
+    const resolvedImage = ogImage || data.siteSettings.defaultOgImage || '/og-brand-card.svg';
     const absoluteImage = resolvedImage.startsWith('http')
       ? resolvedImage
       : `${configuredOrigin}${resolvedImage}`;
